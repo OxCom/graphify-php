@@ -16,7 +16,9 @@ file after registration and before the build.
 
 The record also lists the exact core edges the suppression prevented, so the shrink guard can tell
 them from a regression. After the real run, core's original runs once more as a dry run over the
-proved raw calls only, against copies: what it would append is what was withheld. Each such edge
+proved raw calls only, against copies: what it would append is what was withheld. From graphify
+0.9.115 core appends one edge per site and the build folds repeats of a pair into `also_seen`, so
+the dry run counts a pair once and skips pairs the graph already holds. Each such edge
 is listed only when a graphify-php edge from the same caller, line and method name proves the
 site. The dry run is safe only because core appends edges and writes nothing else but a parked
 note on a caller node (extract.py `_park_unresolved_member_call`, graphify 0.9.103/0.9.104); those
@@ -124,6 +126,10 @@ def _without(
     return kept_files
 
 
+def _pair(edge: dict) -> tuple:
+    return edge.get("source"), edge.get("target"), edge.get("relation")
+
+
 def _dry_run(
     original: Callable,
     per_file: Sequence[dict],
@@ -151,19 +157,28 @@ def _dry_run(
         if (len(all_nodes), len(all_edges)) != (n_nodes, n_edges) or edges[:n_edges] != all_edges:
             record.suppressed_unlisted[REASON_DRY_RUN_TOUCHED_BUILD] = 1
             return
-        withheld = edges[n_edges:]
+        # graphify 0.9.115+ appends one edge per site, and the build folds a pair already in the
+        # graph into `also_seen`, so only the first edge of a pair new to the graph is withheld.
+        seen = {_pair(e) for e in all_edges if isinstance(e, dict)}
+        withheld = []
+        for edge in edges[n_edges:]:
+            if isinstance(edge, dict):
+                if _pair(edge) in seen:
+                    continue
+                seen.add(_pair(edge))
+            withheld.append(edge)
         proofs = SiteProofs(nodes, all_edges)
         rows = []
         for edge in withheld:
             if not isinstance(edge, dict):
                 continue
-            proved = proofs.proof_for(edge)
-            if proved is None:
+            site_proof = proofs.proof_for(edge)
+            if site_proof is None:
                 record.suppressed_unlisted[REASON_NO_PROOF_EDGE] = (
                     record.suppressed_unlisted.get(REASON_NO_PROOF_EDGE, 0) + 1
                 )
                 continue
-            source, target, relation, proof = proved
+            source, target, relation, proof = site_proof
             rows.append(
                 {
                     "source": source,

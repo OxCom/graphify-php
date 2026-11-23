@@ -30,7 +30,9 @@ dependencies = ["pyyaml>=6.0"]
 # graphifyy is the PyPI name of graphify. It declares tree-sitter and tree-sitter-php itself, so
 # listing it here is what makes the parser tests runnable: syntax/nodes.py sets the tree-sitter
 # modules to None when the import fails and the tests then fail rather than skip.
-test = ["pytest>=7.0", "graphifyy>=0.9.66"]
+# The cap is the newest release tests/test_core_guard.py PINNED_SHAPE was checked against, so a
+# red CI run means a code change. .github/workflows/graphify-canary.yml tests the newest release.
+test = ["pytest>=7.0", "graphifyy>=0.9.66,<=0.9.115"]
 lint = ["ruff>=0.15"]
 
 [project.scripts]

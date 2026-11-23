@@ -491,6 +491,14 @@ PINNED_SHAPE = {
     # byte-identical. _park_unresolved_member_call adds an `arity` key, which only C# and
     # Java raw calls carry, so a PHP raw call parks under the old key.
     "0.9.112": {"core_entries": 1, "suffixes": frozenset({".php"})},
+    # 0.9.113 and 0.9.114: the two functions, extract_php and resolver_registry.py are
+    # byte-identical to 0.9.112's.
+    "0.9.113": {"core_entries": 1, "suffixes": frozenset({".php"})},
+    "0.9.114": {"core_entries": 1, "suffixes": frozenset({".php"})},
+    # 0.9.115: core binds `$this->m()` to the enclosing class, looks the method up the
+    # `inherits`/`mixes_in` chain, and dedupes by (caller, target, line), so the dry run folds
+    # repeated pairs itself. extract_php keeps every call site. The registry is unchanged.
+    "0.9.115": {"core_entries": 1, "suffixes": frozenset({".php"})},
 }
 
 

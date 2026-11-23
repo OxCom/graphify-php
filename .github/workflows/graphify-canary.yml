@@ -1,0 +1,39 @@
+name: graphify canary
+
+# CI installs graphify up to the release tests/test_core_guard.py PINNED_SHAPE was checked
+# against (the cap in pyproject.toml). This run installs the newest graphify instead, so a red
+# run here means a new graphify release changed something: re-check core's PHP pass, add a
+# PINNED_SHAPE row, then raise the cap. It is a separate workflow so that CI stays a signal
+# about this repository's code.
+on:
+  schedule:
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-latest-graphify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.13"
+
+      - name: Install graphify-php with the newest graphify
+        # Not the test extra: its cap would hold graphify back.
+        run: pip install -e . "pytest>=7.0" graphifyy
+
+      - name: Show the graphify release under test
+        run: pip show graphifyy
+
+      - name: Run the test suite
+        run: python -m pytest -rs

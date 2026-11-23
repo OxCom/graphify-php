@@ -209,7 +209,11 @@ def test_an_engine_edge_to_a_free_function_is_left_alone(tmp_path):
     assert (".run()", "helper()", "L10", False) in found
     assert record.engine_dropped == 0
     assert record.engine_dropped_edges == []
-    assert record.engine_kept == {resolver.REASON_ENGINE_TARGET_NOT_METHOD: 1}
+    # graphify 0.9.115+ keeps one engine edge per line (L10 and L11), older releases one per pair.
+    assert record.engine_kept == {
+        resolver.REASON_ENGINE_TARGET_NOT_METHOD: record.engine_sites_total
+    }
+    assert record.engine_sites_total in (1, 2)
 
 
 METHOD_AND_FUNCTION_CALL = """<?php
@@ -235,7 +239,11 @@ def test_a_function_call_of_the_name_in_the_caller_keeps_the_edge(tmp_path):
 
     assert (".helper()", ".helper()", "L8", False) in found
     assert record.engine_dropped == 0
-    assert record.engine_kept == {resolver.REASON_ENGINE_OTHER_CALL_KIND: 1}
+    # graphify 0.9.115+ also keeps the `helper()` line's own edge, where PHPStan has no record.
+    assert record.engine_kept in (
+        {resolver.REASON_ENGINE_OTHER_CALL_KIND: 1},
+        {resolver.REASON_ENGINE_OTHER_CALL_KIND: 1, resolver.REASON_ENGINE_NO_RECORD: 1},
+    )
 
 
 ANONYMOUS = """<?php
@@ -334,3 +342,37 @@ def test_a_docblock_method_with_no_node_is_counted_apart(tmp_path):
     assert record.engine_dropped == 1
     assert record.unresolved == {"engine:" + resolver.REASON_ENGINE_METHOD_NO_NODE: 1}
     assert record.engine_dropped_edges[0]["proof"]["target"] is None
+
+
+TRAIT_CALLS_ITS_OWN = """<?php
+namespace App;
+trait T
+{
+    public function run(): void
+    {
+        $this->m();
+    }
+    public function m(): void {}
+}
+"""
+USER_OVERRIDES = """<?php
+namespace App;
+class C
+{
+    use T;
+    public function m(): void {}
+}
+"""
+
+
+def test_a_trait_call_to_a_method_its_user_overrides_moves_to_the_override(tmp_path):
+    # The engine binds `$this->m()` in the trait to the trait's own `m`. PHPStan analyses the
+    # body inside `C` and records `C::m`, the method that runs: the engine edge is wrong.
+    files = {"src/T.php": TRAIT_CALLS_ITS_OWN, "src/C.php": USER_OVERRIDES}
+    record, found = build(tmp_path, files, {(7, "m"): [("App\\C", "m", "src/C.php")]})
+
+    assert record.engine_dropped == 1
+    assert [(e["source"], e["target"]) for e in record.engine_dropped_edges] == [
+        ("src_t_t_run", "src_t_t_m")
+    ]
+    assert found == {(".run()", ".m()", "L7", True)}

@@ -30,4 +30,9 @@ LICENSE
 
 # Tests are excluded from the graph: they added nodes and edges without
 # answering code questions (2026-11-16).
-/tests/
+# 2026-11-19: tests are indexed and demoted at query time instead (graphify-mesh non-source demotion).
+# /tests/
+
+# Markdown is not indexed: semantic passes on README.md time out on ai1
+# (504 at 540 s) and add doc concepts, not code (2026-11-23).
+*.md
