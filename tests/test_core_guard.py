@@ -503,6 +503,9 @@ PINNED_SHAPE = {
     # extract_php and resolver_registry.py are byte-identical. engine.py turns the member-call
     # deferral `if` into an `elif` behind a TS-only local-binding branch for non-member calls.
     "0.9.123": {"core_entries": 1, "suffixes": frozenset({".php"})},
+    # 0.9.124: the two functions, extract_php and resolver_registry.py are byte-identical to
+    # 0.9.123's, and no changed line of engine.py mentions PHP.
+    "0.9.124": {"core_entries": 1, "suffixes": frozenset({".php"})},
 }
 
 
