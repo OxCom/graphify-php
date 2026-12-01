@@ -499,6 +499,10 @@ PINNED_SHAPE = {
     # `inherits`/`mixes_in` chain, and dedupes by (caller, target, line), so the dry run folds
     # repeated pairs itself. extract_php keeps every call site. The registry is unchanged.
     "0.9.115": {"core_entries": 1, "suffixes": frozenset({".php"})},
+    # 0.9.123 against 0.9.115: _resolve_php_member_calls, _park_unresolved_member_call,
+    # extract_php and resolver_registry.py are byte-identical. engine.py turns the member-call
+    # deferral `if` into an `elif` behind a TS-only local-binding branch for non-member calls.
+    "0.9.123": {"core_entries": 1, "suffixes": frozenset({".php"})},
 }
 
 
