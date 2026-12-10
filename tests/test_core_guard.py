@@ -506,6 +506,12 @@ PINNED_SHAPE = {
     # 0.9.124: the two functions, extract_php and resolver_registry.py are byte-identical to
     # 0.9.123's, and no changed line of engine.py mentions PHP.
     "0.9.124": {"core_entries": 1, "suffixes": frozenset({".php"})},
+    # 0.9.127-0.9.129 against 0.9.124: resolver_registry.py, _resolve_php_member_calls,
+    # _park_unresolved_member_call and every *php* function are byte-identical. New indirect
+    # raw calls in engine.py are JS/TS, Python, Java and Kotlin only.
+    "0.9.127": {"core_entries": 1, "suffixes": frozenset({".php"})},
+    "0.9.128": {"core_entries": 1, "suffixes": frozenset({".php"})},
+    "0.9.129": {"core_entries": 1, "suffixes": frozenset({".php"})},
 }
 
 
