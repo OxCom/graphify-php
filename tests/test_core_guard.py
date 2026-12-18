@@ -512,6 +512,12 @@ PINNED_SHAPE = {
     "0.9.127": {"core_entries": 1, "suffixes": frozenset({".php"})},
     "0.9.128": {"core_entries": 1, "suffixes": frozenset({".php"})},
     "0.9.129": {"core_entries": 1, "suffixes": frozenset({".php"})},
+    # 0.9.130-0.9.131 against 0.9.129: resolver_registry.py, extractors/php.py,
+    # _resolve_php_member_calls, _park_unresolved_member_call and every *php* function are
+    # byte-identical. 0.9.131 folds a repeat cross-file call site into the pair's existing
+    # edge as also_seen, where 0.9.129 skipped it; the edge set is unchanged.
+    "0.9.130": {"core_entries": 1, "suffixes": frozenset({".php"})},
+    "0.9.131": {"core_entries": 1, "suffixes": frozenset({".php"})},
 }
 
 
